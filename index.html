@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>결제혜택 모아보기 생성기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261127d">
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- 왼쪽 사이드바 메뉴 -->
+  <aside class="app-sidebar">
+    <div class="app-brand">
+      <h1 class="app-logo">W Benefit</h1>
+    </div>
+    <nav class="nav-list side-nav" aria-label="메뉴">
+      <button type="button" class="nav-btn active" data-nav="integrated"><svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 6h12M6 6v7.5"/></svg>프로모션 제작</button>
+      <button type="button" class="nav-btn" data-nav="cardset"><svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="6" rx="1"/><path d="M4.5 12.5h9V6.5"/></svg>배너 제작</button>
+      <button type="button" class="nav-btn" data-nav="image"><svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><circle cx="5.75" cy="6" r="1.1"/><path d="m2.5 12 3.5-3.5 2.5 2.5 2-2 3 3"/></svg>이미지형 코드</button>
+      <button type="button" class="nav-btn" data-nav="html"><svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>HTML 코드</button>
+    </nav>
+    <!-- 사이드바 하단(구분선 아래) -->
+    <nav class="nav-list side-nav side-nav-bottom" aria-label="도움말">
+      <button type="button" class="nav-btn" data-nav="guide"><svg class="nav-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7.5L13 5v8.5H3z"/><path d="M5.5 7.5h5M5.5 10h5"/></svg>사용 가이드</button>
+    </nav>
+  </aside>
+
+  <!-- 오른쪽 콘텐츠 영역 -->
+  <div class="wrap app-content">
+  <!-- 작업 기록 보조 툴바 -->
+  <div class="work-meta work-bar">
+    <label for="workMonthInput">작업월</label>
+    <input type="month" id="workMonthInput">
+    <span id="saveStatus" class="save-status">불러오는 중…</span>
+    <span id="fileStatus" class="file-status"></span>
+    <span class="work-bar-actions">
+      <button type="button" class="copy-btn file-save-btn" id="fileSaveBtn" title="Cmd(Ctrl) + S">저장</button>
+      <button type="button" class="copy-btn secondary" id="fileSaveMonthBtn" title="현재 작업월만 별도 파일로 저장 (Cmd/Ctrl + Shift + S)">월별 저장</button>
+      <!-- 드롭다운: 안의 버튼은 기존 id·동작 그대로(위치만 이동) -->
+      <span class="wb-menu">
+        <button type="button" class="copy-btn secondary wb-menu-toggle" aria-haspopup="true" aria-expanded="false">불러오기 <span class="wb-caret" aria-hidden="true">▾</span></button>
+        <span class="wb-menu-list" role="menu" hidden>
+          <button type="button" class="wb-menu-item" role="menuitem" id="htmlImportBtn">HTML에서 작업 불러오기</button>
+          <button type="button" class="wb-menu-item" role="menuitem" id="fileLoadBtn">작업 파일 불러오기</button>
+        </span>
+      </span>
+      <span class="wb-menu">
+        <button type="button" class="copy-btn secondary wb-menu-toggle" aria-haspopup="true" aria-expanded="false">데이터 관리 <span class="wb-caret" aria-hidden="true">▾</span></button>
+        <span class="wb-menu-list" role="menu" hidden>
+          <button type="button" class="wb-menu-item" role="menuitem" id="appExportBtn" title="이 앱의 모든 데이터(월별 프로모션 + 카드사 배너)를 JSON 파일로 백업">데이터 내보내기</button>
+          <button type="button" class="wb-menu-item" role="menuitem" id="appImportBtn" title="데이터 내보내기 파일로 이 브라우저의 데이터를 복원(현재 데이터는 자동 백업 후 진행)">데이터 가져오기</button>
+        </span>
+      </span>
+      <input type="file" id="appImportInput" accept=".json,application/json" hidden>
+      <input type="file" id="fileLoadInput" accept=".json,application/json" hidden>
+    </span>
+  </div>
+
+  <div class="app-layout">
+
+    <main>
+      <section class="content-section" id="section-html" hidden>
+        <div class="panel">
+          <h2>HTML 코드</h2>
+          <p class="hint" style="margin-bottom:10px;">프로모션 제작에서 제작 완료한 프로모션이 현재 순서 그대로 생성돼요. 어드민에 그대로 붙여넣을 수 있는 style+HTML+JS 통짜 코드입니다.</p>
+          <div class="code-grid">
+            <div class="code-col">
+              <h3 class="code-title">MO 코드</h3>
+              <div class="code-block" id="htmlCodeBlockMo">
+                <textarea class="code-textarea" id="htmlCodeMoText" rows="18" wrap="off" readonly spellcheck="false"></textarea>
+                <button type="button" class="copy-btn" id="copyHtmlMoBtn">전체 코드 복사 (MO)</button>
+              </div>
+            </div>
+            <div class="code-col">
+              <h3 class="code-title">PC 코드</h3>
+              <div class="code-block" id="htmlCodeBlockPc">
+                <textarea class="code-textarea" id="htmlCodePcText" rows="18" wrap="off" readonly spellcheck="false"></textarea>
+                <button type="button" class="copy-btn" id="copyHtmlPcBtn">전체 코드 복사 (PC)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" id="section-image" hidden>
+        <div class="panel image-code-panel">
+          <h2>이미지형 코드</h2>
+          <p class="hint">시스템 코드 승인 전 운영용이에요. 프로모션 제작 내용을 이미지로 저장해 이미지 서버에 올리고, 11월 운영 코드와 같은 구조(타이틀 / sticky 네비 / 카테고리별 카드 + 상세, 상세 버튼은 이미지맵)로 코드를 만들어요.</p>
+
+          <ol class="image-code-steps">
+            <li>
+              <b>이미지 일괄 저장</b>
+              <span>현재 작업월 PC·MO 이미지를 ZIP(<code>YYMM_payment_images.zip</code>)으로 저장해요.</span>
+              <button type="button" class="copy-btn" data-ig-export="all">이미지 일괄 저장</button>
+            </li>
+            <li>
+              <b>FTP 업로드</b>
+              <span>ZIP 안의 <code>pc/</code>, <code>mo/</code> 폴더를 이미지 서버의 같은 상위 폴더에 올려주세요.</span>
+            </li>
+            <li>
+              <b>코드 만들기</b>
+              <span>두 폴더가 들어 있는 상위 폴더 경로를 입력하고 만들기를 눌러주세요.</span>
+              <div class="image-code-path">
+                <input type="text" id="imageCodeBaseInput" spellcheck="false" aria-label="이미지 폴더 경로" placeholder="https://image.wconcept.co.kr/images/img/event/2026/1101_payment/1101_payment/">
+                <button type="button" class="copy-btn" id="imageCodeBuildBtn">이미지형 코드 만들기</button>
+              </div>
+              <span class="image-code-ex">예) <code>…/1101_payment/</code> → <code>…/1101_payment/mo/2611_card_mo01.png</code>, <code>…/1101_payment/pc/2611_card_pc01.png</code></span>
+            </li>
+            <li>
+              <b>복사 → 어드민 붙여넣기</b>
+              <span>프로모션을 수정해 이미지를 다시 저장했다면 코드도 다시 만들어주세요.</span>
+            </li>
+          </ol>
+
+          <div class="code-grid">
+            <div class="code-col">
+              <h3 class="code-title">이미지형 MO 코드</h3>
+              <div class="code-block">
+                <textarea class="code-textarea" id="imageCodeMoText" rows="18" wrap="off" readonly spellcheck="false" placeholder="이미지형 코드 만들기를 누르면 생성돼요."></textarea>
+                <button type="button" class="copy-btn" id="copyImageMoBtn">전체 코드 복사 (이미지형 MO)</button>
+              </div>
+            </div>
+            <div class="code-col">
+              <h3 class="code-title">이미지형 PC 코드</h3>
+              <div class="code-block">
+                <textarea class="code-textarea" id="imageCodePcText" rows="18" wrap="off" readonly spellcheck="false" placeholder="이미지형 코드 만들기를 누르면 생성돼요."></textarea>
+                <button type="button" class="copy-btn" id="copyImagePcBtn">전체 코드 복사 (이미지형 PC)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" id="section-guide" hidden>
+        <div class="panel">
+          <h2>사용 가이드</h2>
+          <div class="ug-grid">
+            <div class="ug-item">
+              <span class="ug-num">01</span>
+              <h3>프로모션 제작</h3>
+              <ul>
+                <li>카테고리에서 <b>프로모션 추가</b>를 눌러 시작해요.</li>
+                <li>혜택배너에 마우스를 올리면 <b>편집 · 완료 · 삭제</b>가 보여요.</li>
+                <li><b>완료</b>한 프로모션만 실제 페이지에 나가요.</li>
+              </ul>
+            </div>
+            <div class="ug-item">
+              <span class="ug-num">02</span>
+              <h3>직접 편집</h3>
+              <ul>
+                <li>화면의 글자를 클릭하면 바로 수정할 수 있어요.</li>
+                <li><b>Enter</b> 또는 바깥 클릭으로 저장, <b>Esc</b>로 취소해요.</li>
+                <li>여러 줄 입력은 <b>Cmd/Ctrl + Enter</b>로 저장해요.</li>
+                <li>로고를 클릭하면 브랜드를 바꿀 수 있어요.</li>
+              </ul>
+            </div>
+            <div class="ug-item">
+              <span class="ug-num">03</span>
+              <h3>상세내용</h3>
+              <ul>
+                <li>혜택배너를 클릭하면 아래 상세가 바뀌어요.</li>
+                <li><b>상세내용 추가</b>로 상세 박스를 늘려요.</li>
+                <li>박스 아래 <b>행 추가</b>로 항목을 더해요.</li>
+                <li>삭제 버튼은 박스에 마우스를 올리면 나타나요.</li>
+              </ul>
+            </div>
+            <div class="ug-item">
+              <span class="ug-num">04</span>
+              <h3>유의사항 작성 규칙</h3>
+              <ul>
+                <li>한 줄에 한 항목씩 적어요.</li>
+                <li>굵게 표시하려면 <span class="ug-ex">**문구**</span>처럼 별표로 감싸요.</li>
+                <li>하위 항목은 <span class="ug-ex">① ② ③</span> 또는 <span class="ug-ex">가. 나. 다.</span>로 시작해요.</li>
+                <li><b>추가 유의사항 추가</b>로 별도 섹션을 만들 수 있어요.</li>
+              </ul>
+            </div>
+            <div class="ug-item">
+              <span class="ug-num">05</span>
+              <h3>네비게이션</h3>
+              <ul>
+                <li>네비 오른쪽 <b>탭 노출</b>로 탭을 보이거나 숨겨요.</li>
+                <li>숨긴 탭은 실제 페이지에서도 빠지고, 남은 탭은 자동으로 정렬돼요.</li>
+              </ul>
+            </div>
+            <div class="ug-item">
+              <span class="ug-num">06</span>
+              <h3>외부 연결</h3>
+              <ul>
+                <li>프로모션마다 전용 링크가 자동으로 만들어져요. <span class="ug-ex">예: #kakaopay</span></li>
+                <li>선택한 프로모션 아래 <b>링크 복사</b>로 전달해요.</li>
+                <li>링크로 들어오면 해당 프로모션 상세가 바로 열려요.</li>
+              </ul>
+            </div>
+            <div class="ug-item">
+              <span class="ug-num">07</span>
+              <h3>HTML 코드</h3>
+              <ul>
+                <li>수정한 내용이 바로 반영돼요.</li>
+                <li><b>MO 코드</b>와 <b>PC 코드</b>를 각각 복사해 이슈코드에 붙여넣어요.</li>
+              </ul>
+            </div>
+            <div class="ug-item">
+              <span class="ug-num">08</span>
+              <h3>작업월</h3>
+              <ul>
+                <li>작업월별로 <b>자동 저장</b>돼요.</li>
+                <li><b>저장</b>(Cmd/Ctrl + S)을 누르면 내 PC의 작업 파일에 덮어써요. 처음 한 번만 파일 위치를 골라요.</li>
+                <li><b>작업 파일 불러오기</b>로 저장해 둔 파일을 열어 이어서 작업해요.</li>
+                <li>다른 사람의 작업은 <b>HTML에서 작업 불러오기</b>에 PC HTML을 붙여넣어 이어받아요.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <!-- 기존 스크립트가 참조하는 요소(화면에는 표시하지 않음) -->
+        <div hidden>
+          <input type="text" id="imageBasePathInput" value="">
+          <div id="logoDownloadList"></div>
+        </div>
+      </section>
+      <!-- 프로모션 제작(기본 화면): 실제 PC 출력 페이지 구조를 그대로 편집 화면으로 사용 -->
+      <section class="content-section" id="section-integrated">
+        <div class="ig-toolbar">
+          <strong>프로모션 제작</strong>
+          <span class="hint">작성 중인 프로모션은 점선 + "작성 중" 표시 (실제 출력에는 제작 완료만 포함)</span>
+          <div class="ig-zoom" id="igExportGroup">
+            <button type="button" class="tab-btn" data-ig-export="pc" title="선택한 프로모션의 혜택배너·상세를 PC 이미지로 저장">PC 조각 저장</button>
+            <button type="button" class="tab-btn" data-ig-export="mo" title="선택한 프로모션의 혜택배너·상세를 MO 이미지로 저장">MO 조각 저장</button>
+            <button type="button" class="tab-btn" data-ig-export="all">이미지 일괄 저장</button>
+          </div>
+          <div class="ig-zoom" id="igZoomGroup">
+            <button type="button" class="tab-btn" data-ig-zoom="fit">화면 맞춤</button>
+            <button type="button" class="tab-btn active" data-ig-zoom="80">80%</button>
+            <button type="button" class="tab-btn" data-ig-zoom="100">100%</button>
+          </div>
+        </div>
+        <!-- 왼쪽: PC 직접 편집 / 오른쪽: MO 미리보기(읽기 전용, 실제 MO 출력 그대로) -->
+        <div class="ig-split">
+          <div class="ig-page-host" id="igPageHost"></div>
+          <aside class="ig-mo-host" id="igMoHost">
+            <div class="ig-mo-head"><strong>MO 미리보기</strong><span class="hint">읽기 전용 · 제작 완료만 표시</span></div>
+            <iframe class="ig-mo-frame" id="igMoFrame" title="MO 미리보기"></iframe>
+          </aside>
+        </div>
+      </section>
+      <section class="content-section" id="section-cardset" hidden>
+        <div class="panel cbs-panel">
+          <h2>배너 제작</h2>
+          <p class="hint">프로모션 제작과 별개인 독립 기능이에요. 공통 혜택문구와 카드사 목록을 넣고 파싱하면 카드사별 로고가 자동 매칭돼요. (배너 디자인·이미지 변환은 다음 단계)</p>
+
+          <div class="cbs-inputs">
+            <div class="cbs-field">
+              <label for="cbsCommonText">공통 혜택문구</label>
+              <textarea id="cbsCommonText" rows="5" spellcheck="false" placeholder="모든 세트·모든 배너(4종)에 똑같이 들어갈 문구"></textarea>
+            </div>
+            <div class="cbs-field">
+              <label for="cbsPasteText">카드사 목록 (엑셀 붙여넣기)</label>
+              <textarea id="cbsPasteText" rows="5" spellcheck="false" placeholder="엑셀에서 [번호][카드사명] 두 열을 복사해 붙여넣기&#10;1&#9;삼성카드&#10;2&#9;현대카드"></textarea>
+            </div>
+          </div>
+          <div class="cbs-actions">
+            <button type="button" class="copy-btn" id="cbsParseBtn">파싱하기</button>
+            <span class="cbs-summary" id="cbsSummary"></span>
+          </div>
+
+          <div class="cbs-table-wrap" id="cbsTableWrap" hidden>
+            <table class="cbs-table">
+              <thead>
+                <tr><th class="cbs-col-no">번호</th><th>카드사명</th><th>매칭 카드사</th><th>로고</th><th>베리언트</th><th>상태</th></tr>
+              </thead>
+              <tbody id="cbsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</div><!-- /app-shell -->
+<div class="toast" id="toast"></div>
+
+
+<script src="js/app.js?v=20261127e"></script>
+<script src="js/card-banner-set.js?v=20261127h"></script>
+</body>
+</html>

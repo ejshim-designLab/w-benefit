@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+Thumbs.db
+
+# 로컬 전용(배포·커밋 제외)
+.claude/
+deploy/

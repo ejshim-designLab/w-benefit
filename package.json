@@ -1,0 +1,9 @@
+{
+  "name": "wc-banner-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "W Concept 결제 혜택 모아보기 카드사 배너 코드 생성기",
+  "scripts": {
+    "dev": "npx --yes serve . -l 5500"
+  }
+}

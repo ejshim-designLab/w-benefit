@@ -1,0 +1,185 @@
+<!-- PRS 반영시 삭제 -->
+<!-- PRS 반영시 삭제 -->
+<!-- PRS 반영시 삭제 -->
+<!-- PRS 반영시 삭제 -->
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://code.jquery.com/jquery-3.1.1.min.js"></script>
+<link rel="stylesheet" href="https://image.wconcept.co.kr/images/img/publish/css/viewpage.css">
+<!-- PRS 반영시 삭제 -->
+<!-- PRS 반영시 삭제 -->
+<!-- PRS 반영시 삭제 -->
+<!-- PRS 반영시 삭제 -->
+
+
+
+
+
+<!-- 삭제금지 -->
+<link rel="stylesheet" href="https://image.wconcept.co.kr/images/img/publish/css/core.css">
+<link rel="stylesheet" href="https://image.wconcept.co.kr/images/img/publish/css/swipeslider.css">
+<!-- //삭제금지 -->
+
+
+
+
+
+<!-- CSS -->
+<style type="text/css">
+
+.swipefade .swiper-wrapper {height:auto !important;}
+
+.carousel_type1 .swiper-wrapper{-webkit-transition-timing-function:linear;transition-timing-function:linear;height:auto !important}
+
+	
+.slideparallax .swiper-slide{position:relative;overflow:hidden}
+.slideparallax .swiper-slide .parallax_bg{position:absolute;top:0;left:0;right:0;bottom:0;}
+.slideparallax .bg_cover{position:absolute;top:0;left:0;right:0;bottom:0;z-index:2;}
+	
+</style>
+<!-- //CSS -->
+
+
+
+
+
+<!-- HTML 시작 -->
+
+
+
+
+
+<!-- 기본 -->
+<div class="con_img_wrap"><img src="https://image.wconcept.co.kr/images/img/event/2026/folder/mo/mo_01.jpg"></div>
+
+
+
+
+
+<!-- 페이드 -->
+<div class="con_img_wrap" data-device-type="mobile">
+	<div class="swipeslide__slide swiper-container swipefade">
+		<div class="swiper-wrapper">
+			<div class="swiper-slide"><img src="https://image.wconcept.co.kr/images/img/event/2026/folder/mo/mo_01-1.jpg" alt="페이드"/></div>
+		</div>
+	</div>
+</div>
+
+
+
+
+
+<!-- 카루셀 -->
+<div class="con_img_wrap" data-device-type="mobile">
+	<div class="carousel_type1" data-swiper-speed="5">
+		<div class="swipeslide__slide swiper-container carousel_sli">
+			<div class="swiper-wrapper">
+				<div class="swiper-slide">
+					<img src="https://image.wconcept.co.kr/images/img/event/2026/folder/mo/mo_01-ca.png" alt="카루셀 이미지"/>
+				</div>
+				<div class="swiper-slide">
+					<img src="https://image.wconcept.co.kr/images/img/event/2026/folder/mo/mo_01-ca.png" alt="카루셀 이미지"/>
+				</div>
+				<div class="swiper-slide">
+					<img src="https://image.wconcept.co.kr/images/img/event/2026/folder/mo/mo_01-ca.png" alt="카루셀 이미지"/>
+				</div>
+				<div class="swiper-slide">
+					<img src="https://image.wconcept.co.kr/images/img/event/2026/folder/mo/mo_01-ca.png" alt="카루셀 이미지"/>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+
+
+
+<!-- 페럴랙스 -->
+<div class="con_img_wrap">
+	<div class="swiper-container slideparallax">
+		<div class="swiper-wrapper">
+			
+			<div class="swiper-slide">
+				<div class="parallax_bg" data-swiper-parallax="80%">
+					<img src="https://image.wconcept.co.kr/images/img/event/2026/folder/mo/mo_01-1.jpg" alt="" class="img-responsive">
+				</div>
+				<img src="https://image.wconcept.co.kr/images/img/event/2026/folder/mo/mo_01-1.jpg" alt="" class="img-responsive">
+			</div>
+
+		</div>
+		
+		<div class="bg_cover">
+			<img src="https://image.wconcept.co.kr/images/img/event/2026/folder/mo/mo_01.png" alt="" class="img-responsive">
+		</div>	
+	</div>
+</div>
+
+
+
+
+
+<!-- HTML 끝 -->
+
+<!-- 삭제금지 -->
+<script src="https://image.wconcept.co.kr/images/img/publish/js/jquery.rwdImageMaps.js"></script>
+<script src="https://image.wconcept.co.kr/images/img/publish/js/jquery.swiper.js"></script>
+<!-- //삭제금지 -->
+
+<!-- JS -->
+<script>
+
+var fadeType1 = new Swiper('.swiper-container.swipefade', {
+	slidesPerView: 1,
+	effect:'fade',
+	speed: 1500,
+	loop:true,
+	autoplay: {
+		delay: 1500,
+	},
+	allowTouchMove:false
+});
+
+	
+	
+	
+// 카루셀
+var carouselType1 = [];
+$('.carousel_type1').each(function (idx, itm) {
+
+	$(itm).addClass('carousel_type1_'+idx);
+
+	let CarSpeed = Number($(itm).attr("data-swiper-speed"))*1000;
+
+	carouselType1[idx] = new Swiper('.carousel_type1_'+idx+' .swiper-container.carousel_sli', {
+		slidesPerView: 1,
+		effect:'slide',
+		speed: CarSpeed, //전환속도
+		loop:true,
+		spaceBetween:-1,
+		autoplay: {
+			delay: 1,
+		},		
+		allowTouchMove:false
+	});
+});
+	
+	
+	
+	
+// 패럴랙스
+var parallax_slide = new Swiper('.swiper-container.slideparallax', {
+	parallax: true,
+	loop: true,
+	speed: 1200,
+	slidesPerView: 1,
+	allowTouchMove: false,
+	autoplay: {
+		delay: 2500,
+		disableOnInteraction: false
+	},
+	autoHeight:true
+});	
+
+</script>
+<!-- //JS -->
