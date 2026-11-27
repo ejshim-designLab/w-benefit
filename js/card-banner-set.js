@@ -336,7 +336,10 @@
       /* 로고 박스 폭 = 실제 로고 이미지 폭(최대 120px) → 로고 끝과 혜택문구 사이가 항상 gap 18px */
       ".cbs-bn-checkout .cbs-bn-logo{ width:auto; max-width:120px; height:48px; justify-content:flex-start; }",
       ".cbs-bn-checkout .cbs-bn-logo.is-empty{ width:120px; justify-content:center; }",
-      ".cbs-bn-checkout .cbs-bn-benefit{ flex:1; min-width:0; font-size:16px; line-height:1.4; white-space:nowrap; text-overflow:ellipsis; }",
+      /* 로고 | 카드사명(굵게) / 혜택문구 한 줄 — PC 배너와 같은 텍스트 구성 */
+      ".cbs-bn-checkout .cbs-bn-text{ flex:1; min-width:0; }",
+      ".cbs-bn-checkout .cbs-bn-name{ font-size:15px; line-height:1.4; margin-bottom:2px; }",
+      ".cbs-bn-checkout .cbs-bn-benefit{ font-size:15px; line-height:1.4; white-space:nowrap; text-overflow:ellipsis; }",
       /* 결제포인트혜택 670x240: 연회색 배경, 왼쪽 40px 텍스트 · 오른쪽 184px 흰 원형 뱃지 안 가로형 로고 */
       ".cbs-bn-point{ display:flex; align-items:center; justify-content:space-between; gap:32px; padding:0 40px; background:#F5F5F6; }",
       ".cbs-bn-point .cbs-bn-text{ flex:1; }",
@@ -381,7 +384,7 @@
     var benefit = '<p class="cbs-bn-benefit' + (hasBenefit ? "" : " is-placeholder") + '">' + benefitHtml(row) + '</p>';
     var inner;
     if (type.id === "pc") inner = '<div class="cbs-bn-text">' + name + benefit + '</div>' + logo; // 텍스트 | 로고
-    else if (type.id === "checkout") inner = logo + benefit;                                       // 로고 + 혜택문구 한 줄
+    else if (type.id === "checkout") inner = logo + '<div class="cbs-bn-text">' + name + benefit + '</div>'; // 로고 | 카드사명 / 혜택문구 한 줄
     else inner = '<div class="cbs-bn-text">' + name + benefit + '</div><div class="cbs-bn-badge">' + logo + '</div>'; // 텍스트 | 원형 뱃지
     return '<div class="cbs-bn cbs-bn-' + type.id + '" data-cbs-banner="' + type.id + '" style="width:' + type.w + 'px;height:' + type.h + 'px;' + (scale !== 1 ? 'transform:scale(' + scale + ');' : '') + '">' + inner + '</div>';
   }
