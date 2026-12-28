@@ -791,7 +791,9 @@
 
 
   // ---------- HTML 코드 (페이지 조립 결과 → 어드민 붙여넣기용 코드) ----------
-  function assembleGridStyleBlock(scopeId, columns, width, gap, mode){
+  // tabCount: 실제 출력되는 네비 탭 수(빈 카테고리 제외). 생략 시(작성 화면 미리보기) 노출 설정 탭 수
+  function assembleGridStyleBlock(scopeId, columns, width, gap, mode, tabCount){
+    var navCols = tabCount || visibleNavTabs().length;
     // MO는 호스트 페이지의 반응형 CSS(예: 공용 .wc-grid/그리드 유틸리티, 모바일 퍼스트 리셋)가
     // 끼어들어 2열이 1열로 무너지는 걸 막기 위해 핵심 레이아웃 속성에만 !important를 덧붙인다.
     // PC는 대상이 아니므로 mode!=="pc"일 때만 적용하고, PC 쪽 출력 문자열은 기존과 완전히 동일하게 유지.
@@ -869,13 +871,13 @@
       '#'+scopeId+' .wc-cat-tabs{display:block;position:sticky;top:0;z-index:1000;width:'+width+'px'+imp+';max-width:none'+imp+';height:'+(isMo?"100px":"50px")+';margin:0 auto '+(isMo?"80px":"48px")+';padding:0 0;border:0;border-top:1px solid #222;border-radius:0;background:#000;box-sizing:border-box;}\n'+
       // PC: 검정 바(1902px) 가운데 제한 폭(max 1260px)에서 4등분 — 좌우는 검정 여백
       (isMo ? '' :
-        '#'+scopeId+' .wc-cat-tabs-inner{display:grid;grid-template-columns:repeat('+visibleNavTabs().length+',minmax(0,1fr));width:100%;max-width:1260px;height:100%;margin:0 auto;}\n'+
+        '#'+scopeId+' .wc-cat-tabs-inner{display:grid;grid-template-columns:repeat('+navCols+',minmax(0,1fr));width:100%;max-width:1260px;height:100%;margin:0 auto;}\n'+
         '#'+scopeId+' .wc-cat-tab{min-width:0;height:100%;margin:0;padding:0 10px;border:0;border-left:1px solid #333;border-radius:0;background:#000;color:#808080;cursor:pointer;font-family:'+font+';font-weight:500;font-size:14px;line-height:1;letter-spacing:-0.2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;}\n'+
         '#'+scopeId+' .wc-cat-tab:first-child{border-left:0;}\n')+
       // MO: 탭 클릭영역 = 네비 바 전체 폭(750px) 기준 정확히 1/N(4탭이면 25%씩). 출력 nav 이미지(.wc-cat-tabs 캡처)의 탭 칸과 1:1로 일치.
       // 750px 디자인 전체를 zoom으로 축소하므로 클릭영역도 이미지와 같은 비율로 함께 줄어듦
       (isMo ?
-        '#'+scopeId+' .wc-cat-tabs-inner{display:grid!important;grid-template-columns:repeat('+visibleNavTabs().length+',minmax(0,1fr))!important;gap:0!important;width:100%!important;max-width:none!important;height:100%;margin:0!important;padding:0!important;}\n'+
+        '#'+scopeId+' .wc-cat-tabs-inner{display:grid!important;grid-template-columns:repeat('+navCols+',minmax(0,1fr))!important;gap:0!important;width:100%!important;max-width:none!important;height:100%;margin:0!important;padding:0!important;}\n'+
         // 버튼 기본/호스트 페이지 스타일(padding·margin·min-width·border·outline·box-shadow 등)이 클릭영역 폭에 영향을 주지 않게 reset.
         // 탭 사이 구분선은 버튼 폭 안쪽(::before)에 그려서 칸 폭은 그대로
         '#'+scopeId+' .wc-cat-tab{position:relative;display:flex!important;align-items:center;justify-content:center;width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;background:#000;color:#808080;cursor:pointer;font-family:'+font+';font-weight:500;font-size:26px;line-height:1.4;letter-spacing:-0.2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box!important;}\n'+
@@ -1273,22 +1275,19 @@
     var width = mode === "pc" ? 1902 : 750;
     var gap = mode === "pc" ? 8 : 16;
     var scopeId = "wc-assemble-" + mode;
-    var navTabs = visibleNavTabs(); // 숨긴 탭은 네비/패널 모두 출력하지 않음(데이터는 그대로)
-    var catData = navTabs.map(function(cat){ return { cat:cat, list:assembledNavCards(cat) }; });
-    var anyList = catData.some(function(d){ return d.list.length; });
-    if (!anyList) return '<!-- 완료 표시된 프로모션이 없습니다. 페이지 조립에서 프로모션을 완료 처리해주세요. -->';
-    var catTabsHtml = navTabsMarkup(navTabs[0], "\n", navTabs);
+    // 숨긴 탭 + 완료 카드 0개인 카테고리는 네비/패널 모두 출력하지 않음(데이터는 그대로). 순서는 NAV_TABS 원래 순서 유지
+    var catData = visibleNavTabs()
+      .map(function(cat){ return { cat:cat, list:assembledNavCards(cat) }; })
+      .filter(function(d){ return d.list.length; });
+    if (!catData.length) return '<!-- 완료 표시된 프로모션이 없습니다. 페이지 조립에서 프로모션을 완료 처리해주세요. -->';
+    var navTabs = catData.map(function(d){ return d.cat; });
+    var catTabsHtml = navTabsMarkup(navTabs[0], "\n", navTabs); // 첫 번째 출력 탭(카드 있는 첫 카테고리)이 is-active
     var catPanelsHtml = catData.map(function(d, i){
-      var inner;
-      if (!d.list.length){
-        inner = '<p class="wc-cat-empty">준비 중인 혜택이 없습니다.</p>';
-      }else{
-        var tiles = d.list.map(function(c, ti){ return tileMarkup(c, brandOf(c, true), ti === 0, true); }).join("\n");
-        var details = d.list.map(function(c, di){
-          return '<div class="wc-asm-panel" id="wc-panel-'+c.id+'" data-wc-asm-panel="'+c.id+'" role="tabpanel"'+(di === 0 ? '' : ' hidden')+'>\n'+detailDesignMarkup(c, true)+'\n</div>';
-        }).join('\n');
-        inner = '<div class="wc-grid">\n'+tiles+'\n</div>\n<div class="wc-assemble-divider"></div>\n'+details;
-      }
+      var tiles = d.list.map(function(c, ti){ return tileMarkup(c, brandOf(c, true), ti === 0, true); }).join("\n");
+      var details = d.list.map(function(c, di){
+        return '<div class="wc-asm-panel" id="wc-panel-'+c.id+'" data-wc-asm-panel="'+c.id+'" role="tabpanel"'+(di === 0 ? '' : ' hidden')+'>\n'+detailDesignMarkup(c, true)+'\n</div>';
+      }).join('\n');
+      var inner = '<div class="wc-grid">\n'+tiles+'\n</div>\n<div class="wc-assemble-divider"></div>\n'+details;
       return '<div class="wc-cat-panel" data-wc-cat-panel="'+esc(d.cat)+'"'+(i===0?'':' hidden')+'>\n'+inner+'\n</div>';
     }).join('\n');
     var scriptParts = [];
@@ -1306,7 +1305,7 @@
     var body = mode === "pc" ? innerContent : ('<div class="wc-mo-scale-inner">\n'+innerContent+'</div>\n');
     return (
       '<div id="'+scopeId+'">\n'+
-      assembleGridStyleBlock(scopeId, columns, width, gap, mode)+'\n'+
+      assembleGridStyleBlock(scopeId, columns, width, gap, mode, navTabs.length)+'\n'+
       detailDesignStyleBlock(scopeId, mode)+'\n'+
       body+
       '</div>'+scriptBlock
