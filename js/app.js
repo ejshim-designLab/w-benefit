@@ -430,7 +430,7 @@
   function parseExtraNotes(raw){
     return (raw||"").split("\n").map(noteLineTrim).filter(function(l){ return !noteLineIsEmpty(l); });
   }
-  // 유의사항 한 줄 저장용 정리: 앞뒤 공백 제거. 단, 줄 시작 띄어쓰기 2칸(들여쓰기) 줄은 앞 공백을 그대로 유지(구분점 없이 윗줄 텍스트와 정렬 표시)
+  // 유의사항 한 줄 저장용 정리: 앞뒤 공백 제거. 단, 줄 시작 띄어쓰기 2칸(들여쓰기) 줄은 앞 공백을 그대로 유지(구분점 없이 입력한 공백 그대로 표시)
   var NOTE_INDENT_RE = /^(?:[  ]{2}|\t|　)/;
   function noteLineTrim(l){
     l = String(l||"");
@@ -455,7 +455,7 @@
     return !t || /^[-–—ㄴ※]$/.test(t); // 시작 기호(-/ㄴ/※)만 남은 줄도 빈 항목
   }
   // 줄 종류(시스템 구분점은 일반 항목에만 1개):
-  // 일반 줄 → li 구분점 / 입력 구분점(• · 등) → 제거 후 li 구분점 1개 / 띄어쓰기 2칸 시작 → 구분점 없이 윗줄 텍스트와 정렬
+  // 일반 줄 → li 구분점 / 입력 구분점(• · 등) → 제거 후 li 구분점 1개 / 띄어쓰기 2칸 이상 시작 → 구분점 없이 입력한 공백만큼 들여쓰기
   // "-"/"ㄴ" 시작 → 구분점 없이 시작 문자 그대로(하위 들여쓰기) / "※" 시작 → 구분점 자리에 ※ 표시 / ①·1.·가. → 기존 하위 항목
   function notesListHtml(items, cls){
     var groups = [];
@@ -466,7 +466,7 @@
       var t = String(raw||"").trim();
       var prev, lead = /^(?:\*\*|\{\{red:)*/.exec(t)[0]; // 줄 앞 **(Bold)·{{red:(빨강) 시작 기호는 bullet/번호 판정에서 제외하고 그대로 유지
       t = t.slice(lead.length).replace(/^[\s ]+/, "");
-      if (indent){ lastGroup().subs.push({ text:lead+t, plain:true }); return; } // 들여쓰기 줄: 텍스트 그대로
+      if (indent){ lastGroup().subs.push({ text:String(raw).replace(/\s+$/, ""), plain:true }); return; } // 들여쓰기 줄: 앞 공백까지 입력값 그대로(white-space:pre-wrap으로 표시)
       if (NOTE_DASH_SUB_RE.test(t)){ // 일반 bullet 제거 전에 판정("· - "처럼 bullet 뒤의 하이픈은 기존대로 bullet 정리)
         lastGroup().subs.push({ mark:t.charAt(0), text:lead+t.slice(1).replace(/^[\s ]+/, "") });
         return;
@@ -705,14 +705,13 @@
     var listHtml = notesListHtml(items, "wc-extra-notes-list");
     return '<div class="wc-extra-notes-section">'+titleHtml+listHtml+'</div>';
   }
-  // 상세내용별 추가 유의사항(details[n]): 기본 접힘 + [유의사항 더보기 +] / [접기 -] 토글(편집 화면은 igMarkExtraNotes에서 펼쳐 둠)
+  // 상세내용별 추가 유의사항(details[n]): 항상 펼침(토글 없음)
   function extraNotesMarkup(d){
     var sectionsHtml = (d.extraNotesSections||[]).map(extraNotesSectionMarkup).filter(Boolean).join("");
     if (!sectionsHtml) return "";
     return (
       '<div class="wc-extra-notes">'+
-        '<div class="wc-extra-notes-body" hidden>'+sectionsHtml+'</div>'+
-        '<button type="button" class="wc-extra-notes-toggle" data-wc-extra-toggle>유의사항 더보기 +</button>'+
+        '<div class="wc-extra-notes-body">'+sectionsHtml+'</div>'+
       '</div>'
     );
   }
@@ -721,9 +720,6 @@
     var sectionsHtml = (c.extraNotesSections||[]).map(extraNotesSectionMarkup).filter(Boolean).join("");
     if (!sectionsHtml) return "";
     return '<div class="wc-extra-notes wc-common-notes"><div class="wc-extra-notes-body">'+sectionsHtml+'</div></div>';
-  }
-  function hasDetailExtraNotes(list){
-    return list.some(function(c){ return (c.details||[]).some(function(d){ return (d.extraNotesSections||[]).some(function(sec){ return (sec.title||"").trim() || parseExtraNotes(sec.contentRaw).length > 0; }); }); });
   }
   // 상세내용 랜딩 CTA URL: http(s) 절대경로 또는 "/"로 시작하는 사내 상대경로만 허용(javascript:, data:, //외부 등은 빈 값)
   function safeCtaUrl(url){
@@ -971,6 +967,7 @@
       '#'+scopeId+' .detail-design-notes li:first-child{margin-top:0;}\n'+
       // 상세/추가 유의사항 bullet(::marker)만 작게 — 본문 크기·색상·행간은 그대로, note-nobullet 제외 (MO 14px / PC 8px)
       '#'+scopeId+' .detail-design-notes li:not(.note-nobullet)::marker,#'+scopeId+' .wc-extra-notes-list li:not(.note-nobullet)::marker{font-size:'+(pc ? '8px' : '14px')+';}\n'+
+      '#'+scopeId+' .detail-design-notes li,#'+scopeId+' .wc-extra-notes-list li{white-space:pre-wrap;}\n'+ // 입력한 연속 공백/들여쓰기 유지
       '#'+scopeId+' .detail-design-notes strong,#'+scopeId+' .wc-extra-notes-list strong{font-weight:600;}\n'+
       // 빨강 강조({{red:…}}) — 색상만 변경(크기·행간은 본문 그대로), PC/MO 동일
       '#'+scopeId+' .wc-red{color:#e2342a;}\n'+
@@ -981,7 +978,7 @@
       // -/ㄴ 하위 항목: 한 단계 들여쓰기 + 입력한 시작 문자 그대로(줄바꿈 시 텍스트 정렬 유지, 본문 크기·행간 그대로)
       '#'+scopeId+' .note-sub.note-sub-dash{display:flex;}\n'+
       '#'+scopeId+' .note-sub-mark{flex:none;margin-right:.35em;}\n'+
-      // 띄어쓰기 2칸 줄: 구분점 없이 윗줄 텍스트와 같은 위치
+      // 띄어쓰기 2칸 이상 줄: 구분점 없이 입력한 공백만큼만 들여쓰기(추가 여백 없음)
       '#'+scopeId+' .note-sub.note-sub-plain{padding-left:0;}\n'+
       // ※ 줄: 구분점 자리(목록 왼쪽 여백)에 ※, 텍스트는 다른 항목과 정렬
       '#'+scopeId+' .note-ref{position:relative;}\n'+
@@ -1001,8 +998,6 @@
       '#'+scopeId+' .wc-extra-notes-list{margin:0!important;padding-left:'+notesPadLeft+'!important;color:#888;font-size:'+detailNotesFontSize+';font-weight:400;line-height:'+detailNotesLineHeight+';'+notesListStyleRule+'}\n'+
       '#'+scopeId+' .wc-extra-notes-list li{margin-bottom:'+notesLiGap+';list-style:disc!important;}\n'+
       '#'+scopeId+' .wc-extra-notes-list li:last-child{margin-bottom:0;}\n'+
-      '#'+scopeId+' .wc-extra-notes-body[hidden]{display:none;}\n'+
-      '#'+scopeId+' .wc-extra-notes-toggle{padding:2px 6px;display:block;margin:0 auto;font:inherit;border:0!important;box-shadow:none!important;background:transparent!important;color:#777;font-weight:'+(pc ? "400" : "500")+';font-size:'+(pc ? "12px" : "24px")+';line-height:1.4;cursor:pointer;}\n'+
       '</style>'
     );
   }
@@ -1039,7 +1034,7 @@
           notesHtml+
           detailCtaMarkup(detail)+
         '</div>'+
-        extraNotesMarkup(detail) // 이 상세내용의 추가 유의사항: 상세 박스 바로 아래(기본 접힘), 없으면 미출력
+        extraNotesMarkup(detail) // 이 상세내용의 추가 유의사항: 상세 박스 바로 아래(항상 펼침), 없으면 미출력
       );
     }).join("");
     return (
@@ -1107,7 +1102,7 @@
   }
   // 상단 메인 네비 탭(4탭) — asmTabScriptBlock(하위 혜택배너 탭)과 독립적으로 상태를 관리한다.
   // 전환 시: 이전 카테고리 패널/프로모션 숨김 → 새 카테고리 패널 표시 → 새 카테고리의 첫 번째 프로모션 자동 active
-  // → 해당 상세 표시 → 추가 유의사항은 항상 닫힘 상태로 재설정.
+  // → 해당 상세 표시.
   function catTabScriptBlock(scopeId){
     return (
       '<script>\n'+
@@ -1189,26 +1184,6 @@
   }
   // 외부 딥링크(#anchorId) 진입: 숨겨진 탭/패널 안의 상세영역이면 해당 네비 탭 → 혜택배너를 활성화한 뒤
   // sticky 네비 높이만큼 띄워 window 스크롤(진입 시 + 이미지 로드 후 1회 + hashchange)
-  function extraNotesToggleScriptBlock(scopeId){
-    return (
-      '<script>\n'+
-      '(function(){\n'+
-      '  var root = document.getElementById("'+scopeId+'");\n'+
-      '  if (!root) return;\n'+
-      '  var buttons = root.querySelectorAll("[data-wc-extra-toggle]");\n'+
-      '  Array.prototype.forEach.call(buttons, function(btn){\n'+
-      '    btn.addEventListener("click", function(){\n'+
-      '      var list = btn.previousElementSibling;\n'+
-      '      if (!list) return;\n'+
-      '      var willShow = list.hidden;\n'+
-      '      list.hidden = !willShow;\n'+
-      '      btn.textContent = willShow ? "접기 -" : "유의사항 더보기 +";\n'+
-      '    });\n'+
-      '  });\n'+
-      '})();\n'+
-      '</script>'
-    );
-  }
   function hashAnchorScriptBlock(scopeId){
     return (
       '<script>\n'+
@@ -1291,7 +1266,6 @@
       return '<div class="wc-cat-panel" data-wc-cat-panel="'+esc(d.cat)+'"'+(i===0?'':' hidden')+'>\n'+inner+'\n</div>';
     }).join('\n');
     var scriptParts = [];
-    if (catData.some(function(d){ return hasDetailExtraNotes(d.list); })) scriptParts.push(extraNotesToggleScriptBlock(scopeId));
     scriptParts.push(asmTabScriptBlock(scopeId));
     scriptParts.push(catTabScriptBlock(scopeId));
     // MO만: 750px 디자인 전체를 실제 기기 폭에 맞춰 축소 표시(PC는 그대로 1902px 4열 유지, 로직 미적용)
@@ -2655,14 +2629,12 @@
   // 모드별 임시 iframe 1개에서 출력 DOM의 표시 상태만 바꿔(hidden/class/텍스트 — 디자인 CSS는 그대로) 상태별 스냅샷을 만들고 요소 영역을 잘라 저장.
   // 번호는 실제 출력 순서(노출 탭 순서 → 탭별 조립 순서) 기준 01부터.
   // promos: manifest용 프로모션별 파일 대응(출력 순서 유지) { order:[id], byId:{ id:{ category, anchorId, ctaUrls, card:{pc,mo}, detail:{pc,mo} } } }
-  // 혜택배너/상세 캡처 상태: 모든 탭/상세 패널 표시, 혜택배너 선택 표시 해제, 위로 링크 숨김, 추가 유의사항 강제 펼침(더보기/접기 버튼 숨김)
+  // 혜택배너/상세 캡처 상태: 모든 탭/상세 패널 표시, 혜택배너 선택 표시 해제, 위로 링크 숨김
   // 이미지 일괄 저장과 이미지형 코드(링크 위치 측정)가 같은 상태를 쓰도록 공용
   function exportShowAll(q){
     q(".wc-cat-panel, .wc-asm-panel").forEach(function(p){ p.hidden = false; });
     q(".wc-tile").forEach(function(t){ t.classList.remove("is-active"); t.setAttribute("aria-selected", "false"); });
     q(".detail-design-card > .wc-asm-top").forEach(function(el){ el.style.display = "none"; });
-    q(".wc-extra-notes-body").forEach(function(b){ b.hidden = false; });
-    q("[data-wc-extra-toggle]").forEach(function(btn){ btn.style.display = "none"; });
   }
   // onlyId: 지정하면 그 프로모션의 혜택배너·상세만 저장(타이틀/네비 생략, 번호는 전체 출력 순서 유지)
   function exportCollectMode(mode, fontCss, imgCache, out, promos, onlyId){
@@ -2708,7 +2680,7 @@
         }, Promise.resolve());
       })).then(function(){
         // 3) 모든 탭/상세 패널 표시(출력 순서 그대로), 혜택배너 선택 표시 해제.
-        // 상세 이미지: 상세내용 + 상세별 추가 유의사항(이미지에서만 강제 펼침, 더보기/접기 버튼 제외) … + 안내/랜딩 버튼 + 공통 유의사항(펼침). 위로 링크 제외
+        // 상세 이미지: 상세내용 + 상세별 추가 유의사항(펼침) … + 안내/랜딩 버튼 + 공통 유의사항(펼침). 위로 링크 제외
         exportShowAll(q);
         function promo(id){
           if (!promos.byId[id]){ promos.order.push(id); promos.byId[id] = { card:{}, detail:{} }; }
@@ -3697,13 +3669,10 @@
   }
   // 추가 유의사항 편집 표시: 출력은 빈 섹션/빈 제목/빈 목록을 생략하므로(extraNotesSectionMarkup) 같은 조건으로 매핑하고
   // 빈 부분은 편집 화면 전용 자리 표시로 채움.
-  // - 상세내용별(details[N]): 각 상세 박스 바로 다음 형제(.wc-extra-notes). 출력에서 접혀 있는 본문은 편집 화면에서만 펼쳐 둠(토글은 출력과 같이 동작)
+  // - 상세내용별(details[N]): 각 상세 박스 바로 다음 형제(.wc-extra-notes).
   // - 공통(card.extraNotesSections): 상세영역 맨 마지막 .wc-common-notes
   function igMarkExtraSections(card, box, secs, pathPre, idxPre, delAct, delLabel, addAct, addIdx, addLabel){
     var body = box.querySelector(".wc-extra-notes-body");
-    body.hidden = false;
-    var toggle = box.querySelector("[data-wc-extra-toggle]");
-    if (toggle) toggle.textContent = "접기 -";
     var domSecs = Array.prototype.slice.call(body.querySelectorAll(":scope > .wc-extra-notes-section"));
     var j = 0, mapped = [];
     secs.forEach(function(sec, i){
@@ -4213,12 +4182,6 @@
       igSelectedId = tile.getAttribute("data-wc-asm-tab");
       if (activeId !== igSelectedId){ activeId = igSelectedId; igDirty = true; }
       renderIntegrated();
-      return;
-    }
-    var extraToggle = t.closest("[data-wc-extra-toggle]");
-    if (extraToggle){ // 출력과 같은 상세내용별 추가 유의사항 펼침/접기
-      var exBody = extraToggle.previousElementSibling;
-      if (exBody){ var show = exBody.hidden; exBody.hidden = !show; extraToggle.textContent = show ? "접기 -" : "유의사항 더보기 +"; }
       return;
     }
     if (t.closest("[data-wc-asm-top]")){ e.preventDefault(); integratedSectionEl.scrollIntoView({ behavior:"smooth" }); }
