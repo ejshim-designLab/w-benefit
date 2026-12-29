@@ -1087,6 +1087,9 @@
       '      });\n'+
       '      if (!active) return;\n'+
       '      if (root.__wcApplyScale) root.__wcApplyScale();\n'+ // 패널 높이가 바뀐 뒤 wrapper 높이 동기화(카드 클릭 시 스크롤 이동은 하지 않음 — 현재 위치 유지)
+      // 열린 카드의 앵커를 주소창에 반영. replaceState는 스크롤/hashchange를 일으키지 않아 앵커 진입 로직과 순환하지 않음(srcdoc 미리보기처럼 URL 변경이 막힌 환경은 무시)
+      '      var anchor = active.querySelector(".wc-anchor");\n'+
+      '      if (anchor && anchor.id){ try{ history.replaceState(null, "", "#" + anchor.id); }catch(err){} }\n'+
       '    });\n'+
       '  });\n'+
       '  Array.prototype.forEach.call(root.querySelectorAll("[data-wc-asm-top]"), function(btn){\n'+
@@ -1213,7 +1216,9 @@
       '    window.scrollTo({ top: Math.max(0, top), left: 0, behavior: smooth ? "smooth" : "auto" });\n'+
       '  }\n'+
       '  go(false);\n'+
-      '  if (document.readyState !== "complete") window.addEventListener("load", function(){ go(false); });\n'+
+      // 이미지 로드 후 재정렬은 앵커로 진입했을 때만 — 로드 전에 카드를 클릭해 앵커가 바뀌었으면 스크롤하지 않음
+      '  var entryHash = window.location.hash;\n'+
+      '  if (entryHash && document.readyState !== "complete") window.addEventListener("load", function(){ if (window.location.hash === entryHash) go(false); });\n'+
       '  window.addEventListener("hashchange", function(){ go(true); });\n'+
       '})();\n'+
       '</script>'
